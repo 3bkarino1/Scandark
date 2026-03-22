@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الإبلاغ عن حوادث المدرسة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Login Modal Styles */
+        #login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-card {
+            background: var(--light-card);
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 400px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        body.dark-mode .login-card {
+            background: var(--dark-card);
+            color: var(--dark-text);
+        }
+
+        .login-card h2 {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 1rem;
+            border: 2px solid var(--gray-300);
+            border-radius: var(--border-radius-sm);
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .login-card input:focus {
+            border-color: var(--primary);
+        }
+
+        .login-card .btn {
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        #main-content-wrapper {
+            display: none;
+        }
+
+        /* Report Form Styles */
+        .report-form-container {
+            background: var(--light-card);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        body.dark-mode .report-form-container {
+            background: var(--dark-card);
+        }
+
+        .report-form h2 {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid var(--gray-300);
+            border-radius: var(--border-radius-sm);
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --primary-light: #e6ebff;
+            --secondary: #7209b7;
+            --secondary-dark: #5e0896;
+            --accent: #f72585;
+            --accent-dark: #d91a72;
+            --success: #06d6a0;
+            --success-dark: #05b586;
+            --warning: #ffd166;
+            --warning-dark: #e9b949;
+            --danger: #ef476f;
+            --danger-dark: #d63a5e;
+            --dark-bg: #1e2a38;
+            --dark-card: #2a3747;
+            --dark-text: #f8f9fa;
+            --light-bg: #f8f9fa;
+            --light-card: #ffffff;
+            --light-text: #212529;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #ced4da;
+            --gray-500: #adb5bd;
+            --gray-600: #6c757d;
+            --gray-700: #495057;
+            --gray-800: #343a40;
+            --gray-900: #212529;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            --shadow-md: 0 6px 12px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+            --shadow-dark: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s ease;
+            --border-radius: 12px;
+            --border-radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--light-text);
+            transition: var(--transition);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        body.dark-mode {
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-left: 10px;
+            background: white;
+            color: var(--primary);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 0.5rem;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            padding: 8px 16px;
+            border-radius: var(--border-radius-sm);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            background: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.8)), url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+
+        .btn {
+            padding: 0.9rem 1.8rem;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+        }
+
+        .main-content {
+            padding: 2rem 0 4rem;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 2.5rem;
+        }
+
+        .sidebar {
+            background-color: var(--light-card);
+            border-radius: var(--border-radius);
+            padding: 1.8rem;
+            box-shadow: var(--shadow);
+            height: fit-content;
+        }
+
+        body.dark-mode .sidebar {
+            background-color: var(--dark-card);
+        }
+
+        .categories {
+            list-style: none;
+        }
+
+        .categories a {
+            color: var(--light-text);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 0.9rem 1.2rem;
+            border-radius: var(--border-radius-sm);
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        body.dark-mode .categories a {
+            color: var(--dark-text);
+        }
+
+        .categories a.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .stats {
+            margin-top: 2.5rem;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            padding: 1.8rem;
+            border-radius: var(--border-radius);
+            color: white;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .search-container {
+            background-color: var(--light-card);
+            border-radius: var(--border-radius);
+            padding: 1.8rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        body.dark-mode .search-container {
+            background-color: var(--dark-card);
+        }
+
+        .search-box {
+            display: flex;
+            margin-bottom: 1.2rem;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid var(--gray-300);
+            border-radius: 50px 0 0 50px;
+        }
+
+        .search-box button {
+            padding: 0 1.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0 50px 50px 0;
+            cursor: pointer;
+        }
+
+        .post {
+            background: var(--light-card);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        body.dark-mode .post {
+            background: var(--dark-card);
+        }
+
+        .post:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .post-header {
+            margin-bottom: 1rem;
+        }
+
+        .post-title {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .post-meta {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+            display: flex;
+            gap: 1rem;
+        }
+
+        .post-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .post-status.pending { background: var(--warning-dark); color: white; }
+        .post-status.solved { background: var(--success); color: white; }
+        .post-status.in-progress { background: var(--primary); color: white; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--dark-card);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            display: none;
+            z-index: 10000;
+        }
+
+        .toast.show { display: block; animation: fadeInUp 0.3s ease; }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10001;
+        }
+
+        .modal.show { display: flex; }
+
+        .modal-content {
+            background: var(--light-card);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            max-width: 600px;
+            width: 90%;
+        }
+
+        body.dark-mode .modal-content { background: var(--dark-card); }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Overlay -->
+    <div id="login-overlay">
+        <div class="login-card">
+            <div class="logo" style="justify-content: center; margin-bottom: 1.5rem; color: var(--primary);">
+                <i class="fas fa-shield-alt"></i>
+                <span>سكاندارك</span>
+            </div>
+            <h2>تسجيل الدخول</h2>
+            <p style="margin-bottom: 1.5rem; color: var(--gray-600);">يرجى إدخال الاسم وكلمة المرور للمتابعة</p>
+            <form id="login-form">
+                <input type="text" id="login-name" placeholder="الاسم" required>
+                <input type="password" id="login-password" placeholder="كلمة المرور" required>
+                <button type="submit" class="btn btn-primary">دخول</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="main-content-wrapper">
+        <header>
+            <div class="container header-content">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    سكاندارك
+                </div>
+                <div class="header-actions">
+                    <button id="logout-btn" class="btn btn-secondary" style="padding: 5px 15px; font-size: 0.9rem;">خروج</button>
+                    <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <section class="hero">
+            <div class="container">
+                <h1>نظام عرض مشاكل المدرسة</h1>
+                <p>بوابة الطلاب السرية لمشاهدة المشاكل التي تم رصدها وتحسين بيئة المدرسة</p>
+            </div>
+        </section>
+
+        <div class="container main-content">
+            <div class="content-wrapper">
+                <div class="sidebar">
+                    <h2>التصنيفات</h2>
+                    <ul class="categories">
+                        <li><a href="#" class="active" data-category="all">الكل</a></li>
+                        <li><a href="#" data-category="التنمر">التنمر</a></li>
+                        <li><a href="#" data-category="الغش">الغش</a></li>
+                        <li><a href="#" data-category="الطعام">الطعام</a></li>
+                        <li><a href="#" data-category="المرافق">المرافق</a></li>
+                        <li><a href="#" data-category="المعلمين">المعلمين</a></li>
+                        <li><a href="#" data-category="السياسات">السياسات</a></li>
+                    </ul>
+                    <div class="stats">
+                        <h3>إحصائيات</h3>
+                        <div class="stat-item"><span>الإجمالي</span> <span id="total-reports">0</span></div>
+                    </div>
+                </div>
+
+                <div class="content">
+                    <div class="search-container">
+                        <div class="search-box">
+                            <input type="text" id="search-input" placeholder="بحث...">
+                            <button id="search-button">بحث</button>
+                        </div>
+                    </div>
+
+                    <div id="posts-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"><span id="toast-message"></span></div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <h3 id="modal-title"></h3>
+            <div id="modal-body" style="margin: 1.5rem 0;"></div>
+            <button class="btn btn-primary" onclick="hideModal()">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        let reportsData = [];
+        let currentFilter = 'all';
+        let currentCategory = 'all';
+        let currentSearchTerm = '';
+        const isLocalFile = window.location.protocol === 'file:';
+
+        // Sample data for local viewing
+        const localFallbackData = [
+            { id: 1, title: "عطل في المكيف", category: "المرافق", location: "الطابق الثاني", description: "المكيف في فصل 2/أ لا يعمل منذ يومين.", createdAt: new Date().toISOString() },
+            { id: 2, title: "جودة الطعام", category: "الطعام", location: "المقصف", description: "الطعام المقدم اليوم غير طازج.", createdAt: new Date().toISOString() }
+        ];
+
+        async function init() {
+            let auth;
+            if (isLocalFile) {
+                const loggedIn = localStorage.getItem('isLoggedIn') === 'true';
+                auth = { loggedIn };
+            } else {
+                try {
+                    auth = await fetch('/api/check-auth').then(r => r.json());
+                } catch (e) {
+                    auth = { loggedIn: false };
+                }
+            }
+
+            if (auth.loggedIn) {
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('main-content-wrapper').style.display = 'block';
+                await loadReports();
+                setupEventListeners();
+            } else {
+                document.getElementById('login-overlay').style.display = 'flex';
+                document.getElementById('main-content-wrapper').style.display = 'none';
+                setupLogin();
+            }
+        }
+
+        function setupLogin() {
+            document.getElementById('login-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('login-name').value;
+                const password = document.getElementById('login-password').value;
+
+                if (isLocalFile) {
+                    if (name === '31!' && password === '31!!!!!!!') {
+                        localStorage.setItem('isLoggedIn', 'true');
+                        init();
+                    } else {
+                        showToast('الاسم أو كلمة المرور غير صحيحة');
+                    }
+                } else {
+                    const res = await fetch('/api/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, password })
+                    }).then(r => r.json());
+                    if (res.success) init();
+                    else showToast(res.message);
+                }
+            };
+        }
+
+        async function loadReports() {
+            if (isLocalFile) {
+                const stored = localStorage.getItem('problems');
+                reportsData = stored ? JSON.parse(stored) : localFallbackData;
+            } else {
+                try {
+                    reportsData = await fetch('/api/problems').then(r => r.json());
+                } catch (e) {
+                    reportsData = localFallbackData;
+                }
+            }
+            reportsData.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            renderPosts();
+            document.getElementById('total-reports').textContent = reportsData.length;
+        }
+
+        function renderPosts() {
+            const container = document.getElementById('posts-container');
+            if (!container) return;
+            container.innerHTML = '';
+            const filtered = reportsData.filter(p => {
+                const titleMatch = p.title ? p.title.toLowerCase().includes(currentSearchTerm) : false;
+                const descMatch = p.description ? p.description.toLowerCase().includes(currentSearchTerm) : false;
+                const matchesSearch = currentSearchTerm === '' || titleMatch || descMatch;
+                const matchesCat = currentCategory === 'all' || p.category === currentCategory;
+                return matchesSearch && matchesCat;
+            });
+            filtered.forEach(p => {
+                const el = document.createElement('div');
+                el.className = 'post';
+                el.innerHTML = `<h3>${p.title}</h3><p>${p.category} - ${p.location}</p>`;
+                el.onclick = () => showModal(p.title, p.description);
+                container.appendChild(el);
+            });
+        }
+
+        function setupEventListeners() {
+            document.getElementById('logout-btn').onclick = async () => {
+                if (isLocalFile) {
+                    localStorage.removeItem('isLoggedIn');
+                } else {
+                    await fetch('/api/logout', { method: 'POST' });
+                }
+                location.reload();
+            };
+            
+            // Note: problem-form is removed from HTML but keeping the logic if it existed
+            const pForm = document.getElementById('problem-form');
+            if (pForm) {
+                pForm.onsubmit = async (e) => {
+                    e.preventDefault();
+                    const data = {
+                        title: document.getElementById('problem-title').value,
+                        category: document.getElementById('problem-category').value,
+                        location: document.getElementById('problem-location').value,
+                        description: document.getElementById('problem-description').value,
+                        createdAt: new Date().toISOString()
+                    };
+
+                    if (isLocalFile) {
+                        reportsData.push(data);
+                        localStorage.setItem('problems', JSON.stringify(reportsData));
+                        showToast('تم الحفظ محلياً');
+                        pForm.reset();
+                        loadReports();
+                    } else {
+                        await fetch('/api/problems', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(data)
+                        });
+                        showToast('تم الإرسال بنجاح');
+                        pForm.reset();
+                        loadReports();
+                    }
+                };
+            }
+
+            document.getElementById('search-button').onclick = () => {
+                currentSearchTerm = document.getElementById('search-input').value.toLowerCase();
+                renderPosts();
+            };
+            document.querySelectorAll('.categories a').forEach(a => {
+                a.onclick = (e) => {
+                    e.preventDefault();
+                    document.querySelectorAll('.categories a').forEach(l => l.classList.remove('active'));
+                    a.classList.add('active');
+                    currentCategory = a.dataset.category;
+                    renderPosts();
+                };
+            });
+            document.getElementById('themeToggle').onclick = () => {
+                document.body.classList.toggle('dark-mode');
+                localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+            };
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            if (!t) return;
+            document.getElementById('toast-message').textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function showModal(title, body) {
+            const mTitle = document.getElementById('modal-title');
+            const mBody = document.getElementById('modal-body');
+            const m = document.getElementById('modal');
+            if (!mTitle || !mBody || !m) return;
+            mTitle.textContent = title;
+            mBody.textContent = body;
+            m.classList.add('show');
+        }
+
+        function hideModal() { 
+            const m = document.getElementById('modal');
+            if (m) m.classList.remove('show'); 
+        }
+
+        if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
+        init();
+    </script>
+</body>
+</html>
